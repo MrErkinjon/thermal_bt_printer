@@ -22,6 +22,7 @@ class EscPosGenerator implements IPrinterGenerator {
     bool underline = false,
     PrinterAlign align = PrinterAlign.left,
     PrinterSize size = PrinterSize.normal,
+    int? codePage,
   }) {
     // 1. Align: ESC a n
     // 0: Left, 1: Center, 2: Right
@@ -47,18 +48,15 @@ class EscPosGenerator implements IPrinterGenerator {
     }
     _buffer.addAll([0x1D, 0x21, sizeByte]);
 
-    // 5. Text content (defaulting to CP437 or similar if not specified often requires encoding handling)
+    // 5. Code Page Selection (ESC t n)
+    if (codePage != null) {
+      _buffer.addAll([0x1B, 0x74, codePage]);
+    }
+
+    // 6. Text content
     // For now using utf8 but printers need specific Codepages usually.
-    // TODO: Implement Codepage handling.
-    // Ideally we convert text to bytes using a specific encoding.
-    // Simple ASCII/UTF8 mostly for testing.
     List<int> textBytes = utf8.encode(text);
     _buffer.addAll(textBytes);
-
-    // Add newline implicitly? Or let user handle it?
-    // Usually 'text' blocks don't imply newline unless specified.
-    // But for convenience many commands add LF.
-    // Let's NOT add LF here to allow composing lines.
   }
 
   @override
